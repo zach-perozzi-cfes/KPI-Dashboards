@@ -142,10 +142,10 @@ tr.now{color:#ffdb05;font-weight:700}tr.now th{color:#ffdb05;font-weight:700}
 .wkn span:last-child{color:#fff;font-weight:700}
 /* Tucked inside the bottom-right card's corner, well clear of the screen edge (TVs can crop
    the outer pixels). That card gets extra right padding so nothing sits under the code. */
-.qr{position:absolute;right:52px;bottom:44px;line-height:0;padding:6px;border:2px solid #71a62b;border-radius:6px;background:#1a1a1a}
+.qr{position:absolute;right:52px;bottom:44px;line-height:0;padding:4px;border:2px solid #71a62b;border-radius:6px;background:#1a1a1a}
 .qr svg{display:block}
 .qr::before{content:'SCAN';position:absolute;left:-10px;right:-10px;bottom:100%;margin-bottom:6px;text-align:center;font-size:14px;line-height:1;font-weight:700;letter-spacing:.22em;text-indent:.22em;color:#71a62b}
-.hasqr>section:last-child>.card:last-child{padding-right:144px}
+.hasqr>section:last-child>.card:last-child{padding-right:128px}
 `;
 
 function header(board, sources) {
@@ -196,8 +196,8 @@ function salesBoard(s, win) {
   const kpis = `<div class="sec"><p class="grp"><i style="background:#71a62b"></i>This week</p><section class="kpis">
 <div class="card kpi"><p class="lbl">Leads created</p><p class="big">${l3}</p><p class="sub">${short(delta(l3, l2))}</p></div>
 <div class="card kpi"><p class="lbl">Activities closed</p><p class="big">${a3 == null ? '–' : a3}</p><p class="sub">${a3 == null ? '&nbsp;' : short(delta(a3, a2))}</p></div>
-<div class="card kpi"><p class="lbl">Meetings this week</p><p class="big">${m3}</p><p class="sub">${short(delta(m3, m2))}</p></div>
-<div class="card kpi green"><p class="lbl">Meetings booked · next week</p><p class="big">${s.nextTotal}</p><p class="sub">&nbsp;</p></div>
+<div class="card kpi"><p class="lbl">Meetings · this week</p><p class="big">${m3}</p><p class="sub">${short(delta(m3, m2))}</p></div>
+<div class="card kpi green"><p class="lbl">Meetings · next week</p><p class="big">${s.nextTotal}</p><p class="sub">&nbsp;</p></div>
 </section></div>`;
 
   // Tallest bar + its number label must fit the 340px chart row (header, gaps, day labels): ~170px.
