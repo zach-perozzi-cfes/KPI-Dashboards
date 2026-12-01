@@ -95,12 +95,13 @@ Sources: `leads`, `calls`, `activities`, `meetings`, `apptSat` (Zoho CRM).
 - **Rows:** the Event `Owner`, meaning the user who owns the meeting. Full names come from the `REP_NAMES` map in `src/metrics.js`, because the CRM owner field only carries a last name for these users. An owner not in the map shows the name CRM sends.
 - **Who's left out:** Quintin Driskell (`GRID_EXCLUDE`). That's why the grid total can be lower than the "Meetings this week" tile.
 - **Order and "Other":** reps are sorted by meeting count. Past six rows, the reps with the fewest meetings fold into "Other (n)".
+- **Goal:** the grand total (bottom right) is colored against the goal of 32 (`MEETING_GOAL` in `src/metrics.js`), which shows as a big gradient "Weekly goal 32" badge in the card header. The total is **green** at 32 or more, **yellow** from 24 to 31 (within 25% of the goal), **orange** below 24. It compares the whole week's meetings, including ones still ahead, so it isn't a pace check. TV board only.
 - **Shading:** a cell is darker green the more meetings it holds, relative to the busiest cell.
 - **Today:** the yellow band marks today's column. Days already past are faded.
-- **Per day / "light":** the Per day row is the daily total. A day still ahead is marked **light** (orange) when it has fewer than half the meetings of the busiest day, as long as the busiest day has at least 4.
+- **Per day moods:** the Per day row is the daily total, with a face beside it. The tiers come from the weekly goal (32) split over 5 weekdays, rounded up: **7 or more = 🤑 high**, **4 to 6 = 😐 medium**, **under 4 = 😴 low** (the number turns orange on a low day that is today or still ahead). Days already past show the face faded. The faces use the Noto Color Emoji font subset in `src/flare.js`, so the TVs draw them without an emoji font of their own.
 - **Total column and Per day row:** each rep's week total and each day's total. Both are outlined so they stand out, and the grand total (bottom right) is the grid total.
 
-### Leads → appointments sat, by source · last month (overlaid bars)
+### Lead conversion tracking · last month (overlaid bars; leads → appointments sat, by source)
 One card showing how last month's leads from each source turned into sat appointments. The phone view still shows the two halves as separate cards (lead sources over the last 4 weeks, appointments sat last month).
 - **Left (leads):** Leads with `Created_Time` in last month (for example, all of October when viewed in November), grouped by `Lead_Source` (blank becomes "None"). Each source's leads are a pale, outlined bar. The lead pull reaches back to last month's 1st for this.
 - **Right (sat):** Deals whose `Appointment_Date` falls in last month, grouped by `Lead_Source`, counting only the ones that sat (see below). They're a solid green bar drawn inside the lead bar, on the same scale, so the empty part of the lead bar is the drop-off.

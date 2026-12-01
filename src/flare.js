@@ -87,7 +87,8 @@ const latest = () => seq;
 
 // Google's color emoji font, cut down to just these characters, so TVs without an emoji font
 // (some signage players) still draw them.
-const FONT_LINK = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&text=${encodeURIComponent([...EMOJI, ...SEASONS.flatMap((x) => x.emoji)].join(''))}&display=swap">`;
+// The 😴 😐 🤑 are the per-day moods on the Inside Sales meetings grid (render.js).
+const FONT_LINK = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&text=${encodeURIComponent([...EMOJI, ...SEASONS.flatMap((x) => x.emoji), '😴', '😐', '🤑'].join(''))}&display=swap">`;
 
 const CSS = `
 #flares{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}

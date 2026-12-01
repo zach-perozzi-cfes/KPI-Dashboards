@@ -64,6 +64,13 @@ h2.lbl{font-size:28px;letter-spacing:-.01em}
 .ph h2{flex-grow:1}
 .key{display:flex;align-items:center;gap:8px;font-size:15px;color:#eaeaea}
 .sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+.mood{font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;font-size:17px;margin-left:5px;line-height:1}
+/* Weekly goal badge: brand-gradient number with a soft glow, inside a gradient-edged pill. */
+.goal{display:flex;align-items:center;gap:9px;margin:-6px -5px -6px 0;padding:1px 19px 1px 11px;border-radius:10px;line-height:1;
+  background:linear-gradient(#1a1a1a,#1a1a1a) padding-box,linear-gradient(90deg,#71a62b,#ffdb05 60%,#f49c20) border-box;border:2px solid transparent;
+  box-shadow:0 0 18px rgba(255,219,5,.28)}
+.goal i{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#a1a1a1;max-width:52px;line-height:1.15}
+.goal b{font-size:32px;font-weight:900;letter-spacing:-.02em;background:linear-gradient(180deg,#ffffff,#ffdb05 55%,#f49c20);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(255,219,5,.45))}
 .ph.lgkey{gap:26px}
 .ph.lgkey h2,.ph.lgkey .key{white-space:nowrap}
 .ph.lgkey .key{font-size:20px;gap:9px}
@@ -219,17 +226,22 @@ function salesBoard(s, win) {
   }
   const repCells = reps.map((r) => g.days.map((d) => sum(r.idx.map((i) => d.byRep[i] || 0))));
   const cMaxM = Math.max(1, ...repCells.flat());
-  const dMax = Math.max(1, ...g.days.map((d) => d.n));
   const past = (i) => g.todayIdx >= 0 && i < g.todayIdx;
   const isToday = (i) => i === g.todayIdx;
-  const isLight = (d, i) => !past(i) && dMax >= 4 && d.n < dMax / 2;
+  // Per-day mood: high at or above the daily share of the weekly goal (goal / 5 weekdays, rounded up),
+  // medium from half of that, low below. 😴 low, 😐 medium, 🤑 high.
+  const dayHigh = Math.ceil(g.goal / 5), dayMid = Math.ceil(dayHigh / 2);
+  const mood = (n) => (n >= dayHigh ? '🤑' : n >= dayMid ? '😐' : '😴');
   const fade = (i) => (past(i) ? ';opacity:.3' : '');
   const cellH = reps.length > 5 ? 28 : 32;
+  // Total vs the weekly goal: green at or above it, yellow within 25%, orange below that.
+  const goalPct = g.total / g.goal;
+  const goalColor = goalPct >= 1 ? '#8cc63f' : goalPct >= 0.75 ? '#ffdb05' : '#f49c20';
   const mHead = `<span></span>${g.days.map((d, i) => `<span class="mh"${isToday(i) ? ' style="background:#ffdb05;color:#1d1d1d;border-radius:4px"' : past(i) ? ' style="color:#474747"' : ''}>${DAYS[i]} ${dnum(d.day)}</span>`).join('')}<span class="mh tot">Total</span>`;
   const mBody = reps.map((r, ri) => `<span class="mr"${r.other ? ' style="color:#a1a1a1"' : ''}>${esc(r.name)}</span>${repCells[ri].map((v, i) => (v
     ? `<span class="mc" style="height:${cellH}px;background:rgba(113,166,43,${(0.18 + 0.72 * (v / cMaxM)).toFixed(2)})${fade(i)}">${v}</span>`
     : `<span class="mc" style="height:${cellH}px;color:#474747;font-weight:400${fade(i)}">·</span>`)).join('')}<span class="mt tot">${r.n}</span>`).join('');
-  const mFoot = `<span class="mr" style="color:#a1a1a1">Per day</span>${g.days.map((d, i) => `<span class="mt"${isLight(d, i) ? ' style="color:#f49c20"' : past(i) ? ' style="color:#474747"' : ''}>${d.n}${isLight(d, i) ? ' · light' : ''}</span>`).join('')}<span class="mt tot all">${g.total}</span>`;
+  const mFoot = `<span class="mr" style="color:#a1a1a1">Per day</span>${g.days.map((d, i) => `<span class="mt"${past(i) ? ' style="color:#474747"' : d.n < dayMid ? ' style="color:#f49c20"' : ''}>${d.n}<span class="mood"${past(i) ? ' style="opacity:.35"' : ''}>${mood(d.n)}</span></span>`).join('')}<span class="mt tot all" style="color:${goalColor}">${g.total}</span>`;
   const band = (g.todayIdx >= 0 ? `<div class="today" style="grid-column:${g.todayIdx + 2} / span 1"></div>` : '')
     + '<div class="totband" style="grid-column:7 / span 1"></div>'
     + `<div class="dayband" style="grid-row:${reps.length + 2} / span 1"></div>`;
@@ -242,7 +254,7 @@ function salesBoard(s, win) {
   const charts = `<section style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;height:340px;flex-shrink:0">
 <div class="card panel"><div class="ph"><h2 class="lbl">Calls per day, this week</h2><span class="key"><span class="sw g"></span>Outbound</span><span class="key"><span class="sw y"></span>Inbound</span></div>
 <div class="cols" style="grid-template-columns:repeat(5,minmax(0,1fr))">${callCols}</div><div class="xl" style="grid-template-columns:repeat(5,minmax(0,1fr))">${dayLbl(s.callDays)}</div></div>
-<div class="card panel"><div class="ph"><h2 class="lbl">${mtgTitle}</h2></div>
+<div class="card panel"><div class="ph"><h2 class="lbl">${mtgTitle}</h2><span class="goal"><i>Weekly goal</i><b>${g.goal}</b></span></div>
 ${mtgGrid}</div>
 </section>`;
 
@@ -257,7 +269,7 @@ ${mtgGrid}</div>
   else if (!f.rows.length) funnelBody = `<span class="sub">No leads or appointments in ${prevMon}</span>`;
   else funnelBody = funnelRows(f);
   const bottom = `<section style="display:flex;flex-direction:column;flex-grow:1;min-height:0">
-<div class="card panel" style="gap:10px;flex-grow:1"><div class="ph"><h2 class="lbl">Leads → appointments sat, by source · ${prevMon}</h2><span class="key"><span class="sw" style="background:rgba(113,166,43,.32);border:1px solid rgba(140,198,63,.6)"></span>Leads</span><span class="key"><span class="sw g" style="background:#8cc63f"></span>Appointments sat</span>${f ? `<span class="key"><b style="color:#8cc63f">${pct(f.sat, f.leads)}</b>overall</span>` : ''}</div>
+<div class="card panel" style="gap:10px;flex-grow:1"><div class="ph"><h2 class="lbl">Lead conversion tracking · ${prevMon}</h2><span class="key"><span class="sw" style="background:rgba(113,166,43,.32);border:1px solid rgba(140,198,63,.6)"></span>Leads</span><span class="key"><span class="sw g" style="background:#8cc63f"></span>Appointments sat</span>${f ? `<span class="key"><b style="color:#8cc63f">${pct(f.sat, f.leads)}</b>overall</span>` : ''}</div>
 ${funnelBody}</div>
 </section>`;
   return kpis + charts + bottom;

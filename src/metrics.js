@@ -80,6 +80,8 @@ const ACTIVITY_REPS = {
   '4669422000104447003': 'Michael Broadhurst',
 };
 const isRepActivity = (r) => Boolean(ACTIVITY_REPS[r.ownerId]);
+// Weekly goal for the meetings-by-rep grid total (appointments on the calendar Mon-Fri).
+const MEETING_GOAL = 32;
 // "Sat": Appointment Quality filled in and not "D (Not Good, Questionable)".
 const isSat = (q) => Boolean(q) && !/^D /.test(q);
 // Service deals: Pipeline contains "CFSS".
@@ -149,6 +151,7 @@ function sales(src, win) {
     reps,
     todayIdx: weekend ? -1 : gridDays.findIndex((d) => d.day === win.today),
     total: gridMtgs.length,
+    goal: MEETING_GOAL,
     ahead: gridMtgs.filter((m) => m.d >= win.today).length,
   };
 
