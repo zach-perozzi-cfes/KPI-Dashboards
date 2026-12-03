@@ -8,7 +8,7 @@ Three live KPI boards for the office TVs (Yodeck players), fed directly by Zoho 
 | `/middle` | Sales Pipeline | Open deals by stage, closed-won by month (Zoho CRM Deals) |
 | `/right` | Operations | Projects created, designs, permits, installs (Zoho Projects tasks); incoming and closed service tickets (Zoho Desk) |
 
-Each board is a fixed 1920×1080 layout that scales to fit any screen. The look: plain near-black, a green-to-orange gradient strip across the top and on each card, Inter for text (from Google Fonts; Verdana if it can't load).
+Each board is a fixed 1920×1080 layout that scales to fit any screen. The look comes from a **theme pack** (see [Themes](#themes)). The default pack is the CFES brand: plain near-black, a green-to-orange gradient strip across the top and on each card. Inter for text (from Google Fonts; Verdana if it can't load).
 
 **Phone view (`/m`):** the same three boards as swipeable screens (swipe left/right or tap a tab; each screen scrolls up and down). Tap any number, bar, row or grid cell to see the records behind it: name, owner, date, amount, and a link to the record in Zoho. Each list uses the same rule as the number on the board, so it always adds up. See [Phone view](#phone-view).
 
@@ -40,6 +40,7 @@ No dependencies: Node 20+, `node server.js`.
 | `ZOHO_DESK_ORG_ID` | for tickets | The Zoho Desk org id (Desk → Setup → Developer Space → API). Without it the two ticket tiles show "waiting for Zoho" and `/status` shows the error. |
 | `REFRESH_TIMES` | no | Zoho pull times, Eastern, comma-separated `HH:MM`. Default `07:00,12:00,16:00` |
 | `POLL_SECONDS` | no | How often the page checks the server's cache. Default 300 (no Zoho calls) |
+| `THEME` | no | Theme pack for the TV boards: `auto` (default), `default`, `christmas`. See [Themes](#themes). |
 | `ZOHO_ACCOUNTS_URL`, `ZOHO_CRM_API`, `ZOHO_PROJECTS_API`, `ZOHO_DESK_API` | no | Defaults to the US (.com) data center |
 | `MOBILE_SECRET` | for `/m` | Long random string that signs the daily QR code and phone sessions. Without it the phone view is off and no QR shows on the boards. Changing it signs everyone out. |
 | `PUBLIC_URL` | no | e.g. `https://<service>.onrender.com`. The address the QR code points to. Defaults to the address the TV used to load the board. |
@@ -49,6 +50,23 @@ No dependencies: Node 20+, `node server.js`.
 \* At least one of `DASH_KEY` or the `DASH_USER`/`DASH_PASS` pair.
 
 `/status?key=…` shows each source's last fetch time, row count and any error.
+
+## Themes
+
+A theme pack re-skins all three TV boards (colours, plus optional decorations and an animated overlay) without touching the layout or the numbers. Packs live in `src/themes/`:
+
+| Pack | Look | `auto` dates (Eastern) |
+| --- | --- | --- |
+| `default` | The original CFES brand look | whenever no other pack's dates apply |
+| `christmas` | Pine green and holiday red on evergreen black, candy-cane strip, twinkling lights, holly by the title, light snowfall | Nov 28 – Dec 31 |
+
+**Switching the live theme:** set `THEME` in Render (Environment) to a pack id (`christmas`, `default`) and save; the service restarts, and the TVs pick the new look up on their next refresh (within `POLL_SECONDS`, 5 minutes by default) with no change in Yodeck. `THEME=auto` (the default when unset) uses whichever pack's dates cover today, so Christmas switches on by itself on Nov 28 and off after Dec 31. Setting `THEME` to a specific pack always wins over the calendar.
+
+**Previewing or overriding one screen:** add `&theme=<id>` to that screen's URL (`/left?key=…&theme=default`). It takes priority over `THEME`, and it's the easy way to preview a pack on your own computer before turning it on. `/status?key=…` shows which pack is live.
+
+**Making a new pack** (Thanksgiving, July 4th, a company event...): copy `src/themes/christmas.js` to a new file, change `id`, `name`, `dates` and the colours in `vars` (only the ones that differ from `default.js`; the colour roles are described at the top of that file), then add `require('./yourpack')` to the list in `src/themes/index.js`. `css` takes any extra styling (it loads after the board CSS), and `fx` is HTML for an overlay drawn above the board in 1920×1080 space (snow, lights, confetti). The board CSS only uses the variables, never raw colours, so a pack can't break the layout. Keep overlays light: signage players are small computers, so animate `opacity` and `transform` only and keep the element count to a few dozen.
+
+The phone view (`/m`) is not themed; it always uses the default colours.
 
 ## Phone view
 

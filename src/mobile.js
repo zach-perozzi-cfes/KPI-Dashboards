@@ -4,6 +4,7 @@
 // behind it (src/drill.js), loaded on demand into a sheet that slides up.
 
 const { BOARDS, FONTS, flowChart, FLOW_IN, FLOW_OUT } = require('./render');
+const themes = require('./themes'); // the phone view keeps the default look; the shared flow chart needs its colour variables
 const { addDays } = require('./metrics');
 const { MONTHS, DAYS, esc, sum, md, dnum, weekLabel, money, delta } = require('./format');
 const { OTHER, sortKey } = require('./drill');
@@ -386,7 +387,7 @@ function renderMobile(metrics, sources, pollMs, { fragment = false } = {}) {
   if (fragment) return `<div id="strip-in">${panes(metrics)}</div><div id="stats-in">${stats()}</div>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#141414"><title>CFES KPIs</title>${FONTS}${flare.FONT_LINK}<style>${CSS}</style></head><body>
+<meta name="theme-color" content="#141414"><title>CFES KPIs</title>${FONTS}${flare.FONT_LINK}<style>${themes.rootCss(themes.DEFAULT)}${CSS}</style></head><body>
 <header class="top"><div class="brand"><img src="/logo.png" alt="CFES"><p id="st"></p></div>
 <nav class="tabs" role="tablist">${TABS.map(([k, t]) => `<button type="button" role="tab" aria-controls="p-${k}" aria-selected="false">${t}</button>`).join('')}<span class="ind"></span></nav></header>
 <main id="strip">${panes(metrics)}</main><div id="stats" hidden>${stats()}</div>

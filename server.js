@@ -15,6 +15,7 @@ const { renderMobile, renderDrill, renderSignIn } = require('./src/mobile');
 const { makeSession, safeEqual } = require('./src/session');
 const { qrSvg } = require('./src/qr');
 const flare = require('./src/flare');
+const themes = require('./src/themes');
 
 const PORT = Number(process.env.PORT || 10000);
 const POLL_MS = Math.max(60, Number(process.env.POLL_SECONDS || 300)) * 1000;
@@ -23,6 +24,9 @@ const DASH_USER = process.env.DASH_USER || '';
 const DASH_PASS = process.env.DASH_PASS || '';
 const ALLOWED_IPS = (process.env.ALLOWED_IPS || '').split(',').map((s) => s.trim()).filter(Boolean);
 const FIXTURE = process.env.DEMO_FIXTURE || ''; // local testing only
+// Theme pack for the TV boards (src/themes): a pack id such as 'christmas' or 'default', or 'auto' (the
+// pack whose dates cover today, else default). A screen's own ?theme= in its URL overrides this.
+const THEME = String(process.env.THEME || 'auto').trim().toLowerCase();
 const LOGO = fs.readFileSync(path.join(__dirname, 'public', 'logo.png'));
 // Picture flares (public/flare/*.png), read once at startup.
 const FLARE_PNGS = Object.fromEntries(flare.FILES.map((f) => [f, fs.readFileSync(path.join(__dirname, 'public', f))]));
@@ -146,13 +150,15 @@ const server = http.createServer((req, res) => {
   if (BOARDS[board]) {
     // The TV page checks for new phone flares every few seconds (JSON, never calls Zoho).
     if (url.searchParams.has('flares')) return send(200, 'application/json', JSON.stringify(flare.since(board, Number(url.searchParams.get('flares')) || 0)));
-    const opts = { qr: boardQr(req, board), flareSince: session ? flare.latest() : null };
+    const asked = String(url.searchParams.get('theme') || '').trim().toLowerCase();
+    const theme = themes.resolve(themes.known(asked) && asked ? asked : THEME, nowFn());
+    const opts = { qr: boardQr(req, board), flareSince: session ? flare.latest() : null, theme };
     if (url.searchParams.get('fragment') === '1') return send(200, 'text/html; charset=utf-8', renderBoard(board, metrics, sources, opts));
     return send(200, 'text/html; charset=utf-8', renderPage(board, metrics, sources, POLL_MS, opts));
   }
   if (board === 'status') {
     const status = Object.fromEntries(Object.entries(sources).map(([k, v]) => [k, { fetchedAt: v.fetchedAt, rows: v.data ? v.data.length : null, error: v.error }]));
-    return send(200, 'application/json', JSON.stringify({ now: new Date().toISOString(), status }, null, 2));
+    return send(200, 'application/json', JSON.stringify({ now: new Date().toISOString(), theme: themes.resolve(THEME, nowFn()).id, status }, null, 2));
   }
   if (board === 'index') {
     const q = url.search ? url.search : '';
@@ -230,8 +236,10 @@ function tick() {
   if (metrics && metrics.win && metrics.win.today !== today && !running) metrics = computeAll(sources, d);
 }
 
+if (!themes.known(THEME)) console.warn(`[cfes-monitors] unknown THEME "${THEME}" (have: auto, ${Object.keys(themes.PACKS).join(', ')}); using auto`);
+
 server.listen(PORT, () => {
-  console.log(`[cfes-monitors] listening on :${PORT}${FIXTURE ? ' (fixture mode)' : ''}; Zoho pulls at ${SLOTS.map(slotLabel).join(', ')} ET`);
+  console.log(`[cfes-monitors] listening on :${PORT}${FIXTURE ? ' (fixture mode)' : ''}; theme ${themes.resolve(THEME, nowFn()).id}; Zoho pulls at ${SLOTS.map(slotLabel).join(', ')} ET`);
   if (!FIXTURE && !DASH_KEY && !(DASH_USER && DASH_PASS)) console.warn('[cfes-monitors] no DASH_KEY or DASH_USER/DASH_PASS set: every board request will be refused');
   refresh();
   if (FIXTURE) setInterval(refresh, 60_000);
