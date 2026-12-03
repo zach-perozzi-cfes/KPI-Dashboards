@@ -58,13 +58,15 @@ A theme pack re-skins all three TV boards (colours, plus optional decorations an
 | Pack | Look | `auto` dates (Eastern) |
 | --- | --- | --- |
 | `default` | The original CFES brand look | whenever no other pack's dates apply |
-| `christmas` | Pine green and holiday red on evergreen black, candy-cane strip, twinkling lights, holly by the title, light snowfall, and Santa's sleigh with four reindeer (Rudolph leading) flying across the top about once a minute | Nov 28 – Dec 31 |
+| `christmas` | Pine green and holiday red on evergreen black, candy-cane strip, twinkling lights, holly by the title, light snowfall, and one Santa's sleigh with four reindeer (Rudolph leading) that flies across the top of all three TVs in turn (left, middle, right) every 75 seconds | Nov 28 – Dec 31 |
 
 **Switching the live theme:** set `THEME` in Render (Environment) to a pack id (`christmas`, `default`) and save; the service restarts, and the TVs pick the new look up on their next refresh (within `POLL_SECONDS`, 5 minutes by default) with no change in Yodeck. `THEME=auto` (the default when unset) uses whichever pack's dates cover today, so Christmas switches on by itself on Nov 28 and off after Dec 31. Setting `THEME` to a specific pack always wins over the calendar.
 
 **Previewing or overriding one screen:** add `&theme=<id>` to that screen's URL (`/left?key=…&theme=default`). It takes priority over `THEME`, and it's the easy way to preview a pack on your own computer before turning it on. `/status?key=…` shows which pack is live.
 
 **Making a new pack** (Thanksgiving, July 4th, a company event...): copy `src/themes/christmas.js` to a new file, change `id`, `name`, `dates` and the colours in `vars` (only the ones that differ from `default.js`; the colour roles are described at the top of that file), then add `require('./yourpack')` to the list in `src/themes/index.js`. `css` takes any extra styling (it loads after the board CSS), and `fx` is HTML for an overlay drawn above the board in 1920×1080 space (snow, lights, confetti). The board CSS only uses the variables, never raw colours, so a pack can't break the layout. Keep overlays light: signage players are small computers, so animate `opacity` and `transform` only and keep the element count to a few dozen.
+
+**Effects across all three TVs:** Santa is driven by the server's clock, not by each TV's own timer. Each page asks `/<board>?clock=1` (a tiny JSON reply, no Zoho call) and every minute re-checks it, then draws its slice of one flight along a 3×1920 px wall (`data-leg` on `#fx` says which slice). A TV that can't reach the clock shows no Santa rather than an out-of-step one. A pack can add such a script with `js`.
 
 The phone view (`/m`) is not themed; it always uses the default colours.
 

@@ -150,6 +150,8 @@ const server = http.createServer((req, res) => {
   if (BOARDS[board]) {
     // The TV page checks for new phone flares every few seconds (JSON, never calls Zoho).
     if (url.searchParams.has('flares')) return send(200, 'application/json', JSON.stringify(flare.since(board, Number(url.searchParams.get('flares')) || 0)));
+    // Shared clock for effects that span the three TVs (Santa's flight); never calls Zoho.
+    if (url.searchParams.has('clock')) return send(200, 'application/json', JSON.stringify({ now: Date.now() }));
     const asked = String(url.searchParams.get('theme') || '').trim().toLowerCase();
     const theme = themes.resolve(themes.known(asked) && asked ? asked : THEME, nowFn());
     const opts = { qr: boardQr(req, board), flareSince: session ? flare.latest() : null, theme };

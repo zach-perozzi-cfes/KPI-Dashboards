@@ -10,6 +10,9 @@
 //   css          optional extra CSS (decorations, overrides); it loads after the board CSS
 //   fx           optional HTML for an overlay that sits above the board (snow, lights...). It is
 //                scaled with the screen (1920x1080 space) and ignores clicks.
+//   js           optional client script (ES5) for the overlay. #fx carries data-leg (0 left, 1 middle,
+//                2 right) and /<board>?clock=1 returns the server's clock, so an effect can span the three
+//                TVs in sync (see Santa in christmas.js).
 // Add the file and list it in PACKS below; nothing else needs to change.
 //
 // Which pack is live: ?theme=<id> on the page URL (per screen, handy for previews), else the THEME

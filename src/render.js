@@ -498,7 +498,7 @@ function renderPage(board, metrics, sources, pollMs, opts = {}) {
   const theme = opts.theme || themes.DEFAULT;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>CFES · ${esc(BOARDS[board].title)}</title>${FONTS}${flares ? flare.FONT_LINK : ''}<style>${CSS}${flares ? flare.CSS : ''}</style>${themes.styleTag(theme)}</head>
-<body><div id="stage">${renderBoard(board, metrics, sources, { ...opts, bare: true })}</div>${theme.fx ? `<div id="fx" aria-hidden="true">${theme.fx}</div>` : ''}${flares ? '<div id="flares" aria-hidden="true"></div>' : ''}<script>${CLIENT_JS.replace('POLL_MS', String(pollMs)).replace('THEME_ID', theme.id)}${flares ? flare.BURST_JS + FLARE_JS.replace('FLARE_SINCE', String(opts.flareSince)) : ''}</script></body></html>`;
+<body><div id="stage">${renderBoard(board, metrics, sources, { ...opts, bare: true })}</div>${theme.fx ? `<div id="fx" aria-hidden="true" data-leg="${Math.max(0, Object.keys(BOARDS).indexOf(board))}">${theme.fx}</div>` : ''}${flares ? '<div id="flares" aria-hidden="true"></div>' : ''}<script>${CLIENT_JS.replace('POLL_MS', String(pollMs)).replace('THEME_ID', theme.id)}${theme.js || ''}${flares ? flare.BURST_JS + FLARE_JS.replace('FLARE_SINCE', String(opts.flareSince)) : ''}</script></body></html>`;
 }
 
 module.exports = { BOARDS, boardFreshness, renderPage, renderBoard, FONTS, flowChart, FLOW_IN, FLOW_OUT };

@@ -81,6 +81,40 @@ const HOLLY = "data:image/svg+xml,"
   + "%3Ccircle cx='30' cy='38' r='6.5' fill='%23ff5159'/%3E%3Ccircle cx='42' cy='39' r='6.5' fill='%23e03a42'/%3E%3Ccircle cx='36' cy='31' r='6.5' fill='%23ff5159'/%3E"
   + "%3Ccircle cx='28.5' cy='36' r='1.8' fill='%23ffd0d0'/%3E%3Ccircle cx='34.5' cy='29' r='1.8' fill='%23ffd0d0'/%3E%3Ccircle cx='40.5' cy='37' r='1.8' fill='%23ffd0d0'/%3E%3C/svg%3E";
 
+// Santa's flight (client script, ES5). The three TVs are one wall of 3 x 1920px; Santa flies along it at a steady
+// speed once every CYCLE, then rests. Every TV asks the server for its clock (/left?clock=1, never Zoho),
+// works out where in the cycle it is, and draws the part of the wall it covers (data-leg: 0 left, 1 middle, 2 right).
+// If a TV can't reach the clock, it shows no Santa rather than an out-of-step one.
+const SANTA_JS = `
+(function(){
+  var el=document.querySelector('#fx .santa'),fx=document.getElementById('fx');
+  if(!el||!fx||!el.animate)return;
+  var leg=Number(fx.getAttribute('data-leg'))||0,W=1920,FROM=-470,TO=3*W,SPEED=240,CYCLE=75000;
+  var T=(TO-FROM)/SPEED*1000,x=function(wall){return wall-leg*W;};
+  var anim=el.animate([
+    {transform:'translate3d('+x(FROM)+'px,16px,0)',offset:0},
+    {transform:'translate3d('+x((FROM+TO)/2)+'px,-6px,0)',offset:T/2/CYCLE},
+    {transform:'translate3d('+x(TO)+'px,16px,0)',offset:T/CYCLE},
+    {transform:'translate3d('+x(FROM)+'px,16px,0)',offset:T/CYCLE+.0001},
+    {transform:'translate3d('+x(FROM)+'px,16px,0)',offset:1}
+  ],{duration:CYCLE,iterations:Infinity,easing:'linear'});
+  anim.pause();
+  var url=location.pathname+(location.search?location.search+'&':'?')+'clock=1',started=false;
+  function sync(){
+    var t0=Date.now();
+    fetch(url,{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+      var t1=Date.now();
+      if(!j||t1-t0>400){setTimeout(sync,started?60000:5000);return;}
+      var want=(j.now+(t1-t0)/2+(Date.now()-t1))%CYCLE,have=(anim.currentTime||0)%CYCLE;
+      var d=Math.abs(want-have);if(d>CYCLE/2)d=CYCLE-d;
+      if(!started||d>60){anim.currentTime=want;}
+      if(!started){started=true;anim.play();}
+      setTimeout(sync,60000);
+    }).catch(function(){setTimeout(sync,started?60000:5000);});
+  }
+  sync();
+})();`;
+
 module.exports = {
   id: 'christmas',
   name: 'Christmas',
@@ -109,10 +143,9 @@ h1::after{content:'';display:inline-block;width:72px;height:52px;margin-left:18p
 #fx .tw.t1{animation-delay:-.9s}
 #fx .tw.t2{animation-delay:-1.7s}
 @keyframes xmas-tw{0%,100%{opacity:1}50%{opacity:.35}}
-/* Santa: crosses once a minute or so, a little arc across the header, then waits off-screen. The negative delay
-   means the first pass comes a few seconds after the page loads. */
-#fx .santa{position:absolute;left:0;top:30px;animation:xmas-sleigh 75s linear infinite;animation-delay:-68s;will-change:transform}
-@keyframes xmas-sleigh{0%{transform:translate3d(-470px,16px,0)}8%{transform:translate3d(960px,-6px,0)}16%{transform:translate3d(2400px,16px,0)}16.01%,100%{transform:translate3d(-470px,16px,0)}}
+/* Santa: ONE sleigh flies across all three TVs in turn. Its position comes from the server clock (see SANTA_JS), so
+   each TV just draws its slice of the flight; until the clock is known he stays parked off-screen. */
+#fx .santa{position:absolute;left:0;top:30px;transform:translate3d(-3000px,0,0);will-change:transform}
 #fx .bob{animation:xmas-bob .55s ease-in-out infinite alternate}
 #fx .bob.b1{animation-delay:-.27s}
 @keyframes xmas-bob{from{transform:translateY(-2.5px)}to{transform:translateY(2.5px)}}
@@ -122,4 +155,5 @@ h1::after{content:'';display:inline-block;width:72px;height:52px;margin-left:18p
 @keyframes xmas-fall{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--dx),1110px,0)}}
 `,
   fx: lights() + snow() + santa(),
+  js: SANTA_JS,
 };

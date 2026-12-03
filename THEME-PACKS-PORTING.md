@@ -40,7 +40,7 @@ A pack file exports:
 
 ```js
 { id, name, dates: { from: [m, d], to: [m, d] } /* optional, Eastern, inclusive, may wrap new year */,
-  vars: { ... }, css: '...', fx: '<html>' }
+  vars: { ... }, css: '...', fx: '<html>', js: '/* optional ES5 client script for the overlay */' }
 ```
 
 `index.js` merges a pack's `vars` over the defaults, so a pack only lists what differs.
@@ -168,5 +168,7 @@ The poll URL must carry the same query string as the page (`?theme=` included), 
 | Force a pack now | Render → Environment → `THEME=christmas` (or `default`). Screens update within one poll interval. |
 | Preview or override one screen | Add `&theme=<id>` to that screen's URL. |
 | New season | Copy `christmas.js`, change `id`, `name`, `dates`, `vars`, `css`, `fx`; add it to the list in `src/themes/index.js`. |
+
+**Effects that span several screens** (Santa in `christmas.js`): add a `?clock=1` JSON endpoint to the server (`{ now: Date.now() }`, behind the same auth as the pages; this repo has it next to the `?flares=` check), put `data-leg="<screen index>"` on `#fx`, and have the pack's `js` ask the clock, then position the element from `serverNow mod CYCLE`. All screens then draw the same animation phase. Include `theme.js` in the page's `<script>` (see `renderPage`).
 
 Overlay guidance for signage players (small computers): animate only `opacity` and `transform`, keep to a few dozen elements, avoid emoji (fonts may be missing; use SVG or CSS shapes), and keep decorations out of the area where the text sits.
