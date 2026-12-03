@@ -41,6 +41,38 @@ function snow(n = 34) {
   return out;
 }
 
+// Santa's sleigh and four reindeer (Rudolph in front), flat shapes facing right. It crosses the screen
+// every so often (see the CSS) and the reindeer bob as they fly. The pieces are drawn once and reused.
+function santa() {
+  const deer = '<g id="xrd">'
+    + '<g stroke="#6b4125" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M36 31 L50 38 M31 32 L43 43 M10 31 L-3 37 M15 32 L3 42"/></g>'
+    + '<ellipse cx="22" cy="26" rx="18" ry="9" fill="#8a5a35"/><ellipse cx="22" cy="31" rx="13" ry="4" fill="#b98a5c"/>'
+    + '<path d="M32 24 L45 11" stroke="#8a5a35" stroke-width="7" stroke-linecap="round"/>'
+    + '<ellipse cx="49" cy="10" rx="7.5" ry="5" fill="#8a5a35" transform="rotate(12 49 10)"/>'
+    + '<circle cx="4" cy="23" r="3" fill="#f2e6d0"/><circle cx="50" cy="8" r="1.1" fill="#1b1b1b"/>'
+    + '<path d="M46 6 L43 -5 M43 -5 L38 -7 M43.5 -1 L48 -5 M50 5 L50 -4 M50 -4 L55 -6" stroke="#d8b585" stroke-width="2" stroke-linecap="round" fill="none"/>'
+    + '</g>';
+  const sleigh = '<g>'
+    + '<path d="M4 54 Q-8 54 -5 43 M4 54 L98 54 Q111 54 108 41" fill="none" stroke="#e0b64a" stroke-width="3.2" stroke-linecap="round"/>'
+    + '<path d="M16 54 L16 44 M86 54 L86 44" stroke="#e0b64a" stroke-width="2.4"/>'
+    + '<path d="M8 47 Q3 31 15 25 L58 25 Q86 24 104 8 Q109 31 97 47 Z" fill="#d6262f"/>'
+    + '<path d="M13 27 L58 27 Q86 26 103 11" fill="none" stroke="#e0b64a" stroke-width="2.4"/>'
+    + '<ellipse cx="80" cy="19" rx="13" ry="12" fill="#7a5a2a"/><path d="M71 11 Q80 5 89 11" fill="none" stroke="#5c421d" stroke-width="2"/>'
+    + '<rect x="74" y="14" width="10" height="9" rx="1.5" fill="#3ddc84"/><path d="M79 14 V23 M74 18.5 H84" stroke="#ffd54a" stroke-width="1.6"/>'
+    + '<ellipse cx="42" cy="18" rx="13" ry="11" fill="#e8353e"/>'
+    + '<circle cx="46" cy="3" r="6.5" fill="#f3c9a6"/><ellipse cx="47.5" cy="8" rx="6" ry="4.5" fill="#fff"/>'
+    + '<path d="M39 2 Q44 -13 56 -6 L53 1 Z" fill="#e8353e"/><rect x="39" y="0" width="16" height="3.4" rx="1.7" fill="#fff"/><circle cx="57" cy="-6" r="3" fill="#fff"/>'
+    + '<path d="M52 17 L66 20" stroke="#e8353e" stroke-width="5" stroke-linecap="round"/></g>';
+  const team = [0, 1, 2, 3].map((i) => {
+    const x = 128 + i * 72, y = i % 2 ? 6 : 12;
+    return `<g transform="translate(${x} ${y})"><use href="#xrd" class="bob b${i % 2}"/>${i === 3 ? '<circle class="nose" cx="56" cy="11" r="3.6" fill="#ff3b3b"/><circle class="nose" cx="56" cy="11" r="9" fill="url(#xnose)"/>' : ''}</g>`;
+  }).join('');
+  return '<svg class="santa" width="440" height="92" viewBox="-12 -16 440 92"><defs>' + deer
+    + '<radialGradient id="xnose"><stop offset="0" stop-color="#ff3b3b" stop-opacity=".7"/><stop offset="1" stop-color="#ff3b3b" stop-opacity="0"/></radialGradient></defs>'
+    + '<path d="M96 22 Q200 14 392 26" fill="none" stroke="#f2e6d0" stroke-width="1.2" opacity=".8"/>'
+    + team + '<g transform="translate(0 6)">' + sleigh + '</g></svg>';
+}
+
 // Holly sprig after the board title (inline SVG as a CSS background; # is %23).
 const HOLLY = "data:image/svg+xml,"
   + "%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='52' viewBox='0 0 72 52'%3E"
@@ -77,8 +109,17 @@ h1::after{content:'';display:inline-block;width:72px;height:52px;margin-left:18p
 #fx .tw.t1{animation-delay:-.9s}
 #fx .tw.t2{animation-delay:-1.7s}
 @keyframes xmas-tw{0%,100%{opacity:1}50%{opacity:.35}}
+/* Santa: crosses once a minute or so, a little arc across the header, then waits off-screen. The negative delay
+   means the first pass comes a few seconds after the page loads. */
+#fx .santa{position:absolute;left:0;top:30px;animation:xmas-sleigh 75s linear infinite;animation-delay:-68s;will-change:transform}
+@keyframes xmas-sleigh{0%{transform:translate3d(-470px,16px,0)}8%{transform:translate3d(960px,-6px,0)}16%{transform:translate3d(2400px,16px,0)}16.01%,100%{transform:translate3d(-470px,16px,0)}}
+#fx .bob{animation:xmas-bob .55s ease-in-out infinite alternate}
+#fx .bob.b1{animation-delay:-.27s}
+@keyframes xmas-bob{from{transform:translateY(-2.5px)}to{transform:translateY(2.5px)}}
+#fx .nose{animation:xmas-nose 1.4s ease-in-out infinite alternate}
+@keyframes xmas-nose{from{opacity:.65}to{opacity:1}}
 #fx i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:xmas-fall linear infinite;will-change:transform}
 @keyframes xmas-fall{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--dx),1110px,0)}}
 `,
-  fx: lights() + snow(),
+  fx: lights() + snow() + santa(),
 };

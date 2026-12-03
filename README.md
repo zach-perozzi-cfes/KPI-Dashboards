@@ -58,7 +58,7 @@ A theme pack re-skins all three TV boards (colours, plus optional decorations an
 | Pack | Look | `auto` dates (Eastern) |
 | --- | --- | --- |
 | `default` | The original CFES brand look | whenever no other pack's dates apply |
-| `christmas` | Pine green and holiday red on evergreen black, candy-cane strip, twinkling lights, holly by the title, light snowfall | Nov 28 – Dec 31 |
+| `christmas` | Pine green and holiday red on evergreen black, candy-cane strip, twinkling lights, holly by the title, light snowfall, and Santa's sleigh with four reindeer (Rudolph leading) flying across the top about once a minute | Nov 28 – Dec 31 |
 
 **Switching the live theme:** set `THEME` in Render (Environment) to a pack id (`christmas`, `default`) and save; the service restarts, and the TVs pick the new look up on their next refresh (within `POLL_SECONDS`, 5 minutes by default) with no change in Yodeck. `THEME=auto` (the default when unset) uses whichever pack's dates cover today, so Christmas switches on by itself on Nov 28 and off after Dec 31. Setting `THEME` to a specific pack always wins over the calendar.
 
